@@ -1,5 +1,6 @@
 // app/profile/page.tsx
 "use client";
+
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
 import axios from "axios";
@@ -9,63 +10,53 @@ import MainProfilepage from "../main-profile/page";
 import toast from "react-hot-toast";
 
 interface ProfileType {
-  // Add the properties you expect for the user profile
   fullName: string;
   email: string;
-  // Add more fields as needed
+  // add more fields if needed
 }
 
 export default function Profile() {
   const [user, setUser] = useState<ProfileType | null>(null);
   const [loading, setLoading] = useState(true);
-  const [isToken, setIsToken] = useState<string | null>(null);
   const router = useRouter();
 
   const handleLogout = () => {
-    const confirmLogout = window.confirm("Are you sure you want to logout?");
-    if (confirmLogout) {
-      localStorage.removeItem("token"); // remove token
-      setUser(null); // clear user state
+    if (window.confirm("Are you sure you want to logout?")) {
+      localStorage.removeItem("token");
+      setUser(null);
       toast.success("✅ You have logged out successfully!");
+      router.push("/signin");
     } else {
-      toast("Logout cancelled", {
-        icon: "❌",
-      });
+      toast("Logout cancelled", { icon: "❌" });
     }
   };
 
   useEffect(() => {
     async function fetchProfile() {
       const token = localStorage.getItem("token");
-      // if (!token) {
-      //   setLoading(false);
-      //   // router.push("/signin");
-      //   return;
-      // }
+      if (!token) {
+        setLoading(false);
+        router.push("/signin");
+        return;
+      }
+
       try {
+        // if using axiosInstance with baseURL: "/api" -> use "/profile" instead
         const res = await axios.get("/api/profile", {
           headers: { Authorization: `Bearer ${token}` },
         });
         setUser(res.data.user);
-      } catch {
+      } catch (err) {
+        console.error("Profile fetch error:", err);
         localStorage.removeItem("token");
-        // router.push("/signin");
+        router.push("/signin");
       } finally {
         setLoading(false);
       }
     }
+
     fetchProfile();
   }, [router]);
-  useEffect(() => {
-    const token = localStorage.getItem("token");
-    setIsToken(token);
-
-    if (!token) {
-      setLoading(false);
-      // router.push("/signin");
-      return;
-    }
-  }, []);
 
   if (loading) return <p>Loading...</p>;
 
@@ -76,11 +67,7 @@ export default function Profile() {
           TESTING NEXTJS
         </h1>
         {user ? (
-          <div>
-            {isToken && (
-              <ProfileInfo userInfo={user} handleLogout={handleLogout} />
-            )}
-          </div>
+          <ProfileInfo userInfo={user} handleLogout={handleLogout} />
         ) : (
           <div className="flex items-center gap-4">
             <Link href="/signin" className="text-blue-400 hover:text-blue-600">
@@ -95,8 +82,9 @@ export default function Profile() {
           </div>
         )}
       </div>
+
       {user ? (
-        <div>{isToken && <MainProfilepage />}</div>
+        <MainProfilepage />
       ) : (
         <div className="text-gray-800">NONE HOME PROFILE</div>
       )}
