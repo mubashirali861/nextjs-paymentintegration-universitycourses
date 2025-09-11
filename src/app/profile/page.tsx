@@ -3,7 +3,7 @@
 
 import { useEffect, useState } from "react";
 import { useRouter } from "next/navigation";
-import axios from "axios";
+import { axiosInstance } from "@/lib/axiosintance";
 import ProfileInfo from "../components/ProfileInfo";
 import Link from "next/link";
 import MainProfilepage from "../main-profile/page";
@@ -41,10 +41,8 @@ export default function Profile() {
       }
 
       try {
-        // if using axiosInstance with baseURL: "/api" -> use "/profile" instead
-        const res = await axios.get("/api/profile", {
-          headers: { Authorization: `Bearer ${token}` },
-        });
+        // Using axiosInstance which handles /api baseURL and Authorization header automatically
+        const res = await axiosInstance.get("/profile");
         setUser(res.data.user);
       } catch (err) {
         console.error("Profile fetch error:", err);

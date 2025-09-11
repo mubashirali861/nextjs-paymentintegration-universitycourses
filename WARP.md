@@ -18,6 +18,7 @@ Next.js App Router project with a small API layer backed by MongoDB (via Mongoos
 Notable quirks worth knowing:
 - Token payload mismatch: `api/login` signs `{ userId }` while `authenticateUser.ts` expects a token with `{ email }`. Protected endpoints using `authenticateUser` will reject tokens from `login` unless aligned.
 - Stripe settings: `apiVersion` and `return_url` in checkout are hard-coded; verify they match your Stripe account and deployment URL. `http://www.localhost` should typically be `http://localhost`.
+- API endpoint paths: Since `axiosInstance` has `baseURL: "/api"`, endpoint calls should use paths like `/login` and `/create-account`, NOT `/api/login` (which would result in `/api/api/login`).
 
 ## Environment
 
