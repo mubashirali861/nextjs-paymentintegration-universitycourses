@@ -14,7 +14,6 @@ interface MongooseCache {
 
 // Extend global type so TypeScript knows about our custom field
 declare global {
-  // eslint-disable-next-line no-var
   var mongooseCache: MongooseCache | undefined;
 }
 
