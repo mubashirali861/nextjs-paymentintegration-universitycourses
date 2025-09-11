@@ -45,7 +45,7 @@ const SignUp = () => {
     setError("");
 
     try {
-      const res = await axiosInstance.post("/api/create-account", {
+      const res = await axiosInstance.post("/create-account", {
         fullName: name,
         email,
         password,
