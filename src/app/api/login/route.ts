@@ -6,7 +6,9 @@ import User from "@/models/userModel";
 
 export async function POST(req: Request) {
   try {
+    // Ensure DB connection
     await connection();
+
     const { email, password } = await req.json();
 
     if (!email || !password) {
@@ -16,7 +18,7 @@ export async function POST(req: Request) {
       );
     }
 
-    const user = await User.findOne({ email: email });
+    const user = await User.findOne({ email });
     if (!user) {
       return NextResponse.json(
         { error: true, message: "Invalid credentials" },
@@ -32,11 +34,15 @@ export async function POST(req: Request) {
       );
     }
 
-    const accessToken = jwt.sign(
-      { userId: user._id },
-      process.env.JWT_SECRET as string,
-      { expiresIn: "72h" }
-    );
+    // ✅ Safeguard for missing secret
+    const secret = process.env.JWT_SECRET;
+    if (!secret) {
+      throw new Error("JWT_SECRET is not defined in environment variables");
+    }
+
+    const accessToken = jwt.sign({ userId: user._id }, secret, {
+      expiresIn: "72h",
+    });
 
     return NextResponse.json({
       error: false,
@@ -44,10 +50,16 @@ export async function POST(req: Request) {
       user: { fullName: user.fullName, email: user.email },
       accessToken,
     });
-  } catch (error) {
-    console.error(error);
+  } catch (error: any) {
+    // Debug-friendly response (temporarily show actual error)
+    console.error("Login API error:", error);
+
     return NextResponse.json(
-      { error: true, message: "Internal server error" },
+      {
+        error: true,
+        message: error?.message || "Internal server error",
+        stack: error?.stack, // include stack for clarity while debugging
+      },
       { status: 500 }
     );
   }
