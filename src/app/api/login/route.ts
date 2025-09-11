@@ -34,7 +34,7 @@ export async function POST(req: Request) {
       );
     }
 
-    // ✅ Safeguard for missing secret
+    // Safeguard for missing secret
     const secret = process.env.JWT_SECRET;
     if (!secret) {
       throw new Error("JWT_SECRET is not defined in environment variables");
@@ -50,15 +50,16 @@ export async function POST(req: Request) {
       user: { fullName: user.fullName, email: user.email },
       accessToken,
     });
-  } catch (error: any) {
-    // Debug-friendly response (temporarily show actual error)
+  } catch (error) {
     console.error("Login API error:", error);
+
+    const message =
+      error instanceof Error ? error.message : "Internal server error";
 
     return NextResponse.json(
       {
         error: true,
-        message: error?.message || "Internal server error",
-        stack: error?.stack, // include stack for clarity while debugging
+        message,
       },
       { status: 500 }
     );

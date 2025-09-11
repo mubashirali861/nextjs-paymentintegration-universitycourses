@@ -51,12 +51,12 @@ export async function POST(req: Request) {
       },
       { status: 201 }
     );
-  } catch (error: any) {
+  } catch (error) {
     console.error("Signup API error:", error);
 
-    return NextResponse.json(
-      { error: true, message: error.message || "Internal server error" },
-      { status: 500 }
-    );
+    const message =
+      error instanceof Error ? error.message : "Internal server error";
+
+    return NextResponse.json({ error: true, message }, { status: 500 });
   }
 }
