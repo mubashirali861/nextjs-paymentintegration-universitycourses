@@ -1,7 +1,7 @@
 import axios from "axios";
 
 export const axiosInstance = axios.create({
-  baseURL: "/api", // ✅ Calls your own Next.js API routes
+  baseURL: "/api", // ✅ Calls your own Next.js API routes - Fixed double /api issue
   timeout: 10000,
   headers: {
     "Content-Type": "application/json",
